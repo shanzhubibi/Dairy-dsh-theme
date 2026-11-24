@@ -12,6 +12,6 @@ Node.js >=22，npm。运行 `npm ci` 安装锁定的开发依赖。`npm run buil
 
 执行 `npm test`、`npm run check`、`npm run test:browser` 后再打包。浏览器测试需先 `npx playwright install chromium`；可用 `PLAYWRIGHT_BROWSERS_PATH` 指定缓存位置。输出位于 `artifacts`，安装包位于 `dist`，均不提交。
 
-CI 配置包含 Ubuntu、macOS、Windows。配置存在不代表已执行；首次推送后须检查实际任务结果。本地 macOS 上的 win32 页面模拟不验证 Windows 的原生标题栏、系统输入法、DPI、安装器或退出重启。
+CI 配置包含 Ubuntu、macOS、Windows。2026-11-24 三平台实际执行通过，见 VALIDATION.md；后续变更仍须按风险检查实际任务结果。本地 macOS 上的 win32 页面模拟不验证 Windows 的原生标题栏、系统输入法、DPI、安装器或退出重启。
 
 `npm run release:pack` 使用 npm 的文件清单构建 TGZ 和 ZIP，并生成校验和。普通用户解压 ZIP 后使用插件根目录，无需安装开发依赖。首次公开发布前必须完成人工检查表；流水线不会自动发布。
