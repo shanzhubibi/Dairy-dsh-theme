@@ -1,0 +1,3 @@
+- insert:
+    - id: theme-bulei-sketchbook
+      name: '@local/dsh-theme-bulei-sketchbook'

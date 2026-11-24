@@ -1,0 +1,12 @@
+import {Window} from 'happy-dom';
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const win=new Window(),doc=win.document;let jobs=new Map(),id=0;win.setTimeout=fn=>{jobs.set(++id,fn);return id};win.clearTimeout=n=>jobs.delete(n);
+const create=new Function(fs.readFileSync('src/runtime.template.js','utf8').split('function createBuleiFeedback(doc) {')[1].split('        const feedbackFeature=')[0].replace(/^/, 'function createBuleiFeedback(doc) {')+';return createBuleiFeedback')();
+const feedback=create(doc),host=doc.querySelector('.bulei-feedback');const status=doc.createElement('div');status.className='v2-status';doc.body.append(status);
+const flush=()=>new Promise(r=>setTimeout(r,0));
+status.textContent='搭配已保存';await flush();assert.equal(host.textContent,'搭配已保存');assert.equal(host.hidden,false);
+for(const fn of [...jobs.values()])fn();assert.equal(host.hidden,true);
+status.textContent='搭配已保存';await flush();assert.equal(host.hidden,false);
+const notice=doc.createElement('div');notice.className='bulei-notes-notice';notice.textContent='便利贴已删除 ';const b=doc.createElement('button');b.textContent='撤销';let undone=0;b.onclick=()=>undone++;notice.append(b);doc.body.append(notice);await flush();assert.equal(host.querySelector('button').textContent,'撤销');
+status.textContent='已保存';await flush();assert.ok(host.textContent.includes('已删除'));host.querySelector('button').click();assert.equal(undone,1);assert.equal(host.textContent,'已撤销');
+status.textContent='保存失败';await flush();assert.equal(host.textContent,'保存失败');assert.equal(jobs.size,0);feedback.dispose();assert.equal(doc.querySelector('.bulei-feedback'),null);await win.happyDOM.close();console.log('Shared feedback passed: repeat, timeout, deletion priority, undo, error, cleanup');

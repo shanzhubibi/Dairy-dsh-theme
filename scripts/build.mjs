@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const source=p=>read(p).replace(/^import[^\n]*\n/gm,'').replace(/\bexport /g,'');
+const geometry=source('src/stickers/geometry.mjs');
+const parts=[source('src/legacy/model.mjs'),'const legacyProject=project;',`const geometry=(()=>{${geometry};return{regionIds,clone,bounds,union,capture,transform,project,capturePin,projectPin,splitChat}})();`,'const splitChat=geometry.splitChat;',source('src/stickers/adapter.mjs'),source('src/stickers/engine.mjs'),source('src/legacy/hit-test.mjs'),source('src/stickers/client.mjs')];
+const materials='function createBuleiMaterials(doc,art,paintPopup){\n'+parts.join('\n')+'\n'+read('src/stickers/wrapper.js')+'\n}\n';
+const mime={'.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.woff':'font/woff'};
+const data=(p,type)=>'data:'+(type||mime[path.extname(p)])+';base64,'+fs.readFileSync(path.join(root,'src',p)).toString('base64');
+const art=Object.fromEntries(Object.entries(JSON.parse(read('src/art.json'))).map(([id,p])=>[id,data(p)]));
+let css=read('src/theme.css');for(const [token,item]of Object.entries(JSON.parse(read('src/css-assets.json'))))css=css.replaceAll(token,data(item.path,item.mime));
+let client=read('src/runtime.template.js');for(const [key,value]of Object.entries({TOKENS:JSON.stringify(JSON.parse(read('src/tokens.json'))),CSS:JSON.stringify(css),ART:JSON.stringify(art),SEARCH:read('src/features/search.js'),MATERIALS:materials,NOTES:read('src/features/notes.js'),COMPAT:read('src/features/compat.js')}))client=client.replace('__'+key+'__',()=>value);
+if(/__(TOKENS|CSS|ART|SEARCH|MATERIALS|NOTES|COMPAT|BULEI_ASSET_\d+)__/.test(client))throw Error('Unresolved build token');
+fs.writeFileSync(path.join(root,'client.js'),client);
+fs.writeFileSync(path.join(root,'theme.css'),css);
+console.log('Built self-contained plugin (no network or external runtime dependencies).');

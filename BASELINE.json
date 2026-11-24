@@ -1,0 +1,13 @@
+{
+  "version": "1.19.0-beta.2",
+  "layoutSchema": 8,
+  "baselineSHA256": "beb2e178e210386c2fa3345816c3780ca34a983ea4fc9ac37760d1a17c3b3985",
+  "artSource": "User-approved generated artwork; original pet photos excluded",
+  "nativeWindowsAcceptance": "pending",
+  "nativeMacAcceptance": {
+    "date": "2026-11-24",
+    "dsh": "0.2.2-rc.5",
+    "profile": "isolated",
+    "runtimeSHA256": "3743a9506545b051c97ce9ce88585522ec9f34a082efdd1126e5d047a8f9410b"
+  }
+}

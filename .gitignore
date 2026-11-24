@@ -1,0 +1,10 @@
+node_modules/
+client.js
+theme.css
+dist/
+artifacts/
+.DS_Store
+.env
+.env.*
+*.log
+*.bak

@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';import{Window}from'happy-dom';import{mount}from'../src/stickers/client.mjs';
+for(const value of ['{bad',JSON.stringify({version:8,chat:[]})]){const w=new Window({url:'http://localhost/'});w.requestAnimationFrame=()=>0;w.cancelAnimationFrame=()=>{};const d=w.document;Object.defineProperties(d.documentElement,{clientWidth:{get:()=>1000},clientHeight:{get:()=>700}});w.localStorage.setItem('bad',value);const a=mount({doc:d,key:'bad'});a.add('sketch01');a.reset();a.saveTitle('text');assert.equal(w.localStorage.getItem('bad'),value);assert.equal(a.getState().chat.length,0);a.dispose();await w.happyDOM.close();}
+console.log('PASS: malformed saved layouts remain untouched and safely block add/reset/title writes');

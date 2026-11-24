@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';import{capture,project,capturePin,projectPin,splitChat,bounds}from'../src/stickers/geometry.mjs';
+const nodes=[{id:'a',w:80,h:100,angle:30},{id:'b',w:50,h:70,angle:-20}],poses={a:{x:100,y:160,scale:1},b:{x:120,y:340,scale:1}},r={x:20,y:80,w:160,h:500},ref=capture(nodes,poses,r),raw=JSON.stringify(ref);
+for(let k=0;k<10;k++){for(const width of [144,80,40]){const zone={x:300,y:86,w:width,h:220},p=project(ref,zone);assert.equal(p.a.scale,p.b.scale);for(const n of nodes){const b=bounds(n,p[n.id]);assert.ok(b.x>=zone.x-1e-8&&b.x+b.w<=zone.x+zone.w+1e-8&&b.y>=zone.y-1e-8&&b.y+b.h<=zone.y+zone.h+1e-8)}}assert.deepEqual(project(ref,r).a,{...poses.a,clip:r,hidden:false});assert.equal(JSON.stringify(ref),raw)}
+const pin=capturePin(nodes[0],poses.a,r);assert.equal(projectPin(nodes[0],pin,{...r,h:400}).x,poses.a.x);assert.equal(projectPin(nodes[0],pin,{...r,h:400}).y,poses.a.y);
+for(const w of [400,520,665,964,1200]){const zones=splitChat({x:280,y:86,w,h:650},{x:296,y:600,w:w-32,h:110});assert.ok(zones.reading.w>=320);assert.equal(zones.chatLeft.y+zones.chatLeft.h,zones.composer.y);assert.equal(zones.composer.y+zones.composer.h,600)}
+console.log('PASS: independent regional transforms, rotated full bounds, 10 restoration cycles, sidebar pins, reserved gutters and disjoint composer band');

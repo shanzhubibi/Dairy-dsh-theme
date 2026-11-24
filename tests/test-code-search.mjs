@@ -1,0 +1,37 @@
+import {Window} from 'happy-dom';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const source=fs.readFileSync('src/features/search.js','utf8');
+const parser=source.slice(source.indexOf('function searchableRuns('),source.indexOf('        async function readMessages('));
+const runs=new Function(parser+';return searchableRuns;')();
+const contains=(md,q,code=false)=>runs(md,code).some(x=>x.includes(q));
+for(const md of ['before\n```js\ncodeOnly\n```\nafter','before\n~~~python\ncodeOnly\n~~~~\nafter','before\n\n    codeOnly\n\nafter','> ```\n> codeOnly\n> ```','```\ncodeOnly','````js\n```\ncodeOnly\n````']){
+ assert.equal(contains(md,'codeOnly'),false,md);assert.equal(contains(md,'codeOnly',true),true,md);
+}
+assert.equal(contains('before\n```js\nx\n```\nafter','beforeafter'),false);
+assert.equal(contains('Use `file.md` and ``a`b`` now','file.md'),true);
+assert.equal(contains('paragraph\n    continuation','continuation'),true);
+assert.equal(contains('```js\nx\n```','js',true),false);
+assert.equal(contains('before\n```\ncodeOnly\n```\nafter','after'),true);
+const win=new Window(),doc=win.document;
+let current='one',listeners=[],released=0,nativeCalls=0;
+const fixtures={one:[{key:'u1',kind:'user',data:{content:[{type:'text',text:'Explain `file.md`\n\n```js\nconst codeOnly = 1;\n```'}]}},{key:'a1',kind:'assistant-step',data:{blocks:[{kind:'text',text:'proseNeedle explanation\n\n~~~js\nconst codeOnly = 2;\n~~~'}]}}],two:[{key:'a2',kind:'assistant-step',data:{blocks:[{kind:'text',text:'```\ncodeOnly\n```'}]}}]};
+const bindings=Object.fromEntries(['one','two'].map(id=>[id,{id,eventSource:{getSnapshot:()=>({hasMore:false,revision:1})}}]));
+const ctx={sessions:{list:{getSnapshot:()=>({ids:['one','two'],byId:Object.fromEntries(['one','two'].map(id=>[id,{displayTitle:id,retainedBy:{mainView:current===id?1:0}}]))}),subscribe:f=>{listeners.push(f);return()=>listeners=listeners.filter(x=>x!==f);}},using:async(id,opts,fn)=>{try{return await fn({ready:Promise.resolve(bindings[id])});}finally{released++;}},search:()=>{nativeCalls++;throw Error('must not use unfiltered index');}},uiConversation:{binding:b=>({activate:()=>{},target:()=>({getSnapshot:()=>({order:fixtures[b.id].map(n=>n.key),nodes:{get:k=>Object.values(fixtures).flat().find(n=>n.key===k)}})})})},uiWorkspace:{openSession:id=>{current=id;listeners.forEach(f=>f());}}};
+const create=new Function(source+';return createBuleiSearch;')();const feature=create(doc,ctx,()=>{});const button=doc.createElement('button');doc.body.append(button);feature.attach(button);button.click();
+const query=doc.querySelector('input[type=search]'),check=doc.querySelector('[data-include-code]');const wait=()=>new Promise(r=>setTimeout(r,280));
+const search=async q=>{query.value=q;query.dispatchEvent(new win.Event('input'));await wait();};const toggle=async value=>{check.checked=value;check.dispatchEvent(new win.Event('change'));await wait();};
+assert.equal(check.checked,false);await search('codeOnly');assert.equal(doc.querySelectorAll('.result-item').length,0);
+await toggle(true);assert.equal(doc.querySelectorAll('.result-item').length,2);
+await search('proseNeedle');assert.equal(doc.querySelectorAll('.result-item').length,1);assert.equal(doc.querySelector('.result-item').textContent.includes('codeOnly'),false);
+await toggle(false);assert.equal(doc.querySelectorAll('.result-item').length,1);assert.equal(doc.querySelector('.result-item').textContent.includes('codeOnly'),false);
+await search('file.md');assert.equal(doc.querySelectorAll('.result-item').length,1);
+await search('codeOnly');doc.querySelector('[data-scope=all]').click();await wait();assert.equal(doc.querySelectorAll('.result-item').length,0);
+await toggle(true);assert.equal(doc.querySelectorAll('.result-item').length,2);
+[...doc.querySelectorAll('.result-item')].find(b=>b.querySelector('strong')?.textContent==='two').click();await wait();assert.equal(check.checked,true);assert.equal(query.value,'codeOnly');assert.equal(doc.querySelectorAll('.result-item').length,1);
+doc.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));button.click();await wait();assert.equal(check.checked,true);
+check.checked=false;check.dispatchEvent(new win.Event('change'));check.checked=true;check.dispatchEvent(new win.Event('change'));check.checked=false;check.dispatchEvent(new win.Event('change'));await wait();assert.equal(doc.querySelectorAll('.result-item').length,0);
+feature.dispose();assert.equal(listeners.length,0);assert.equal(nativeCalls,0);assert.ok(released>0);
+const feature2=create(doc,ctx,()=>{});assert.equal(doc.querySelector('[data-include-code]').checked,false);feature2.dispose();
+console.log('PASS: fences/tilde/indent/blockquote/unclosed fences, inline code, no false joining, code-only and mixed matches, both scopes, checkbox persistence/reset, rapid changes and cleanup');
+await win.happyDOM.close();

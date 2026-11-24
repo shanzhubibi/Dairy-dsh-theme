@@ -1,0 +1,14 @@
+// Canonical region geometry. Projection never mutates authored objects.
+export const regionIds=['sidebar','chatHeader','welcomeHeader','chatLeft','chatRight','composer','welcome','welcomeTop','welcomeLeft','welcomeRight','welcomeBottom','chatBottom'];
+export const clone=x=>JSON.parse(JSON.stringify(x));
+export function bounds(n,p){const a=n.angle*Math.PI/180,w=(Math.abs(Math.cos(a))*n.w+Math.abs(Math.sin(a))*n.h)*p.scale,h=(Math.abs(Math.sin(a))*n.w+Math.abs(Math.cos(a))*n.h)*p.scale;return{x:p.x-w/2,y:p.y-h/2,w,h}}
+export function union(nodes,poses){const b=nodes.map(n=>bounds(n,poses[n.id]));if(!b.length)return null;const x=Math.min(...b.map(r=>r.x)),y=Math.min(...b.map(r=>r.y));return{x,y,w:Math.max(...b.map(r=>r.x+r.w))-x,h:Math.max(...b.map(r=>r.y+r.h))-y}}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function capture(nodes,poses,rect){const box=union(nodes,poses);if(!box)return null;return{rect:clone(rect),poses:clone(poses),box,u:rect.w>box.w?clamp((box.x-rect.x)/(rect.w-box.w),0,1):.5,v:rect.h>box.h?clamp((box.y-rect.y)/(rect.h-box.h),0,1):.5}}
+export function transform(ref,rect){if(!rect||rect.w<=0||rect.h<=0)return null;const ideal=Math.min(1,rect.w/Math.max(1,ref.box.w),rect.h/Math.max(1,ref.box.h));let s=ideal;
+ if(ref.editView){const v=ref.editView,d=Math.hypot(rect.w-v.rect.w,rect.h-v.rect.h),from=Math.min(v.scale,ideal),blend=Math.min(1,d/64);s=from+(ideal-from)*blend;}
+ return{s,x:rect.x+(rect.w-ref.box.w*s)*ref.u-ref.box.x*s,y:rect.y+(rect.h-ref.box.h*s)*ref.v-ref.box.y*s}}
+export function project(ref,rect){const t=transform(ref,rect);if(!t)return Object.fromEntries(Object.keys(ref.poses).map(id=>[id,{hidden:true}]));return Object.fromEntries(Object.entries(ref.poses).map(([id,p])=>[id,{x:t.x+p.x*t.s,y:t.y+p.y*t.s,scale:p.scale*t.s,clip:rect,hidden:false}]))}
+export function capturePin(n,p,r){return{horizontal:p.x-r.x<r.w/2?'left':'right',vertical:p.y-r.y<r.h/2?'top':'bottom',dx:p.x-r.x<r.w/2?p.x-r.x:r.x+r.w-p.x,dy:p.y-r.y<r.h/2?p.y-r.y:r.y+r.h-p.y,scale:p.scale}}
+export function projectPin(n,p,r){if(!r||r.w<=0||r.h<=0)return{hidden:true};const b=bounds(n,{x:0,y:0,scale:p.scale}),s=Math.min(1,r.w/b.w,r.h/b.h),ex=b.w*s/2,ey=b.h*s/2;return{x:clamp(p.horizontal==='left'?r.x+p.dx:r.x+r.w-p.dx,r.x+ex,r.x+r.w-ex),y:clamp(p.vertical==='top'?r.y+p.dy:r.y+r.h-p.dy,r.y+ey,r.y+r.h-ey),scale:p.scale*s,clip:r,hidden:false}}
+export function splitChat(rect,composer){const gutter=Math.min(144,Math.max(40,(rect.w-400)/4),Math.max(0,(rect.w-320)/2)),band=Math.min(132,Math.max(0,composer.y-rect.y-80)),bottom=composer.y-band;return{chatLeft:{x:rect.x,y:rect.y,w:gutter,h:Math.max(0,bottom-rect.y)},chatRight:{x:rect.x+rect.w-gutter,y:rect.y,w:gutter,h:Math.max(0,bottom-rect.y)},composer:{x:composer.x,y:bottom,w:composer.w,h:band},reading:{x:rect.x+gutter,y:rect.y,w:rect.w-2*gutter,h:Math.max(0,bottom-rect.y)}}}

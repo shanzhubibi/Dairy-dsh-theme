@@ -1,0 +1,82 @@
+{
+  "__BULEI_ASSET_001__": {
+    "path": "assets/ui/ui-001.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_002__": {
+    "path": "assets/ui/ui-002.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_003__": {
+    "path": "assets/ui/ui-003.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_004__": {
+    "path": "assets/ui/ui-004.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_005__": {
+    "path": "assets/ui/ui-005.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_006__": {
+    "path": "assets/ui/ui-006.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_007__": {
+    "path": "assets/ui/ui-007.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_008__": {
+    "path": "assets/ui/ui-008.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_009__": {
+    "path": "assets/ui/ui-009.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_010__": {
+    "path": "assets/ui/ui-010.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_011__": {
+    "path": "assets/ui/ui-011.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_012__": {
+    "path": "assets/ui/ui-012.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_013__": {
+    "path": "assets/ui/ui-013.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_014__": {
+    "path": "assets/ui/ui-014.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_015__": {
+    "path": "assets/ui/ui-015.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_016__": {
+    "path": "assets/ui/ui-016.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_017__": {
+    "path": "assets/ui/ui-017.svg",
+    "mime": "image/svg+xml"
+  },
+  "__BULEI_ASSET_018__": {
+    "path": "assets/ui/ui-018.webp",
+    "mime": "image/webp"
+  },
+  "__BULEI_ASSET_019__": {
+    "path": "assets/ui/ui-019.woff",
+    "mime": "font/woff"
+  },
+  "__BULEI_ASSET_020__": {
+    "path": "assets/ui/ui-020.png",
+    "mime": "image/png"
+  }
+}
