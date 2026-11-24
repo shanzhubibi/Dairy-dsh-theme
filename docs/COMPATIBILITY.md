@@ -6,7 +6,7 @@
 | 候选版 macOS 27.2.1 / arm64 / DSH 0.2.2-rc.5 | 独立客户端安装、使用、退出重启、升级与回退通过 | 见 MAC_ACCEPTANCE.md；日常主题未替换 |
 | 发行候选版逻辑 | 本仓库回归检查 | DOM 模拟不是客户端真机 |
 | Windows 平台标记、字体与标题栏保护 | 专项自动检查及 Chromium 合成页面 | 在 macOS 执行，非 Windows 系统 |
-| Windows CI | 已准备工作流 | 未推送，未执行 |
+| Windows / macOS / Linux CI | 2026-11-24 三平台构建、回归、Chromium 与打包检查通过 | Windows DSH 原生客户端仍待真机验收 |
 | Windows 11 x64 DSH | 最终人工验收待完成 | 正式发布阻断项 |
 | Windows ARM64、其他 DSH 版本、Linux | 未验证 | 不宣称支持 |
 
