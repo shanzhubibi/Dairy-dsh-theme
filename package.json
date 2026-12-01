@@ -1,0 +1,40 @@
+{
+  "name": "@local/dairy-dsh-theme",
+  "version": "1.19.0-beta.2",
+  "type": "module",
+  "description": "一本有小狗陪伴的 DSH 手绘本主题，包含彩铅纸页、贴纸和便利贴。",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-api-session-controller",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-shortcuts"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": "0.2.2-rc.5"
+  },
+  "license": "SEE LICENSE IN THIRD_PARTY_NOTICES.md",
+  "homepage": "https://github.com/shanzhubibi/Dairy-dsh-theme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shanzhubibi/Dairy-dsh-theme.git"
+  }
+}

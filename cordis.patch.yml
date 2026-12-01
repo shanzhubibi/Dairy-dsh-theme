@@ -1,0 +1,3 @@
+- insert:
+    - id: theme-bulei-sketchbook
+      name: '@local/dairy-dsh-theme'
