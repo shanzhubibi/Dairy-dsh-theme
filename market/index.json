@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "title": "Dairy-DSH-Theme",
+  "plugins": [
+    {
+      "name": "@local/dairy-dsh-theme",
+      "title": "Dairy-DSH-Theme",
+      "description": {
+        "en": "A hand-drawn sketchbook theme for DSH with a little dog and three bookmarks for finding messages, picking stickers, and writing notes.",
+        "zh": "一本有小狗陪伴的 DSH 手绘本。右侧三枚书签可以搜索会话、挑选贴纸和写便利贴。"
+      },
+      "icon": "icon.svg",
+      "keywords": [
+        "dsh",
+        "theme",
+        "sketchbook",
+        "stickers",
+        "sticky notes"
+      ],
+      "author": "shanzhubibi",
+      "homepage": "https://github.com/shanzhubibi/Dairy-dsh-theme",
+      "repository": {
+        "url": "https://github.com/shanzhubibi/Dairy-dsh-theme"
+      },
+      "versions": [
+        {
+          "version": "1.19.0-beta.2",
+          "publishTimestamp": 1796097600,
+          "engines": {
+            "dsh": "0.2.2-rc.5"
+          },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/shanzhubibi/Dairy-dsh-theme",
+            "commit": "8f7c8c90e02a3d7edbbade65e3995e2bc4f591c6"
+          }
+        }
+      ]
+    }
+  ]
+}
