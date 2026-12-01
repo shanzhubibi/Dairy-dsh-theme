@@ -2,6 +2,20 @@ import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} fro
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');process.chdir(root);fs.mkdirSync('artifacts/browser',{recursive:true});
 const server=http.createServer((req,res)=>{let p;try{p=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!p.startsWith(root+path.sep))throw Error();const type={'.html':'text/html; charset=utf-8','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.css':'text/css','.webp':'image/webp'}[path.extname(p)]||'application/octet-stream';res.setHeader('Content-Type',type);res.end(fs.readFileSync(p));}catch{res.statusCode=404;res.end('Not found');}});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;
 let browser;const results=[];try{browser=await chromium.launch({headless:true});for(const platform of ['darwin','win32'])for(const scale of [1,1.25,1.5,2]){const context=await browser.newContext({viewport:{width:1440,height:950},deviceScaleFactor:scale});const page=await context.newPage(),errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))external.push(r.url())});await page.goto(origin+'/tests/browser-fixture.html');await page.evaluate(p=>{document.documentElement.dataset.platform=p;document.documentElement.toggleAttribute('data-windows-titlebar',p==='win32');},platform);await page.addScriptTag({url:origin+'/client.js'});await page.evaluate(()=>applyTheme());await page.waitForSelector('.bulei-bookmark-materials');await page.evaluate(async()=>{window.measure=(await import('/src/stickers/adapter.mjs')).measure;window.engineModule=await import('/src/stickers/engine.mjs');});
+const bookmarkGuide = page.locator('.bulei-bookmark-guide');
+assert.equal(await bookmarkGuide.count(), 0);
+await page.evaluate(() => setScene('welcome'));
+await bookmarkGuide.waitFor();
+const guideBox = await bookmarkGuide.boundingBox();
+const bookmarkBox = await page.locator('.bulei-bookmark-search').boundingBox();
+assert.ok(guideBox.x + guideBox.width < bookmarkBox.x, 'Guide leaves the bookmark clickable');
+if (scale === 1) {
+  await page.screenshot({path: `artifacts/browser/${platform}-bookmark-guide.png`, clip: {x: 1100, y: 40, width: 340, height: 175}});
+}
+await bookmarkGuide.getByRole('button').click();
+assert.equal(await bookmarkGuide.count(), 0);
+assert.equal(await page.evaluate(() => localStorage.getItem('dairy-dsh-theme-bookmark-guide-seen')), '1');
+await page.evaluate(() => setScene('chat'));
 await page.evaluate(() => {
   const drawer = document.querySelector('#sidebarCol');
   drawer.setAttribute('role', 'dialog');

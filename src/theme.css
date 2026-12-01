@@ -1026,3 +1026,40 @@ body[data-ds-dark-theme] .bulei-floating-note[data-note-style]::before,body[data
 @media(max-width:800px), (max-height:450px) {
   html[data-bulei-theme] .bulei-page-tabs { display:block; }
 }
+
+/* Once-only guide sits beside the bookmarks and leaves their hit targets clear. */
+.bulei-bookmark-guide {
+  position: absolute;
+  top: 1px;
+  right: calc(100% + 12px);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(238px, calc(100vw - 64px));
+  padding: 10px 9px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--bulei-line) 60%, transparent);
+  border-radius: 9px 7px 10px 7px;
+  background: var(--bulei-paper) var(--bulei-paper-grain);
+  color: var(--bulei-ink);
+  font: 12px/1.45 system-ui, sans-serif;
+  pointer-events: auto;
+}
+.bulei-bookmark-guide > div { flex: 1; min-width: 0; }
+.bulei-bookmark-guide strong,
+.bulei-bookmark-guide span { display: block; }
+.bulei-bookmark-guide strong { font-size: 13px; margin-bottom: 3px; }
+.bulei-bookmark-guide button {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: 19px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.bulei-bookmark-guide button:hover { background: color-mix(in srgb, var(--bulei-sage) 20%, transparent); }
+.bulei-bookmark-guide button:focus-visible { outline: 2px solid var(--bulei-ink); outline-offset: 1px; }

@@ -89,6 +89,55 @@ function createBuleiFeedback(doc) {
           parent.append(el); added.add(el);
           return el;
         }
+        const bookmarkGuideKey = 'dairy-dsh-theme-bookmark-guide-seen';
+        let bookmarkGuideShown = false;
+        function showBookmarkGuide(tabs, firstBookmark) {
+          if (bookmarkGuideShown || !tabs.clientWidth || doc.querySelector('[aria-modal="true"]')) return;
+          const welcome = doc.querySelector('[data-conversation-content][data-content-phase="hero"]');
+          if (!welcome?.clientWidth) return;
+
+          bookmarkGuideShown = true;
+          try {
+            if (win.localStorage.getItem(bookmarkGuideKey) === '1') return;
+            win.localStorage.setItem(bookmarkGuideKey, '1');
+          } catch {
+            // Keep the guide one-time for this mount if browser storage is unavailable.
+          }
+
+          const isChinese = (doc.documentElement.lang || win.navigator.language).toLowerCase().startsWith('zh');
+          const guide = decorate(tabs, 'bulei-bookmark-guide', 'aside');
+          guide.removeAttribute('aria-hidden');
+          const copy = doc.createElement('div');
+          copy.setAttribute('role', 'status');
+          const title = doc.createElement('strong');
+          title.textContent = isChinese ? '从右侧书签开始' : 'Start with the bookmarks';
+          const description = doc.createElement('span');
+          description.textContent = isChinese ? '查找会话 · 挑贴纸 · 写便签' : 'Find messages · Pick stickers · Write notes';
+          copy.append(title, description);
+          const close = doc.createElement('button');
+          close.type = 'button';
+          close.textContent = '×';
+          close.setAttribute('aria-label', isChinese ? '关闭书签提示' : 'Dismiss bookmark tip');
+          guide.append(copy, close);
+
+          function dismiss() {
+            const restoreFocus = guide.contains(doc.activeElement);
+            tabs.removeEventListener('click', onBookmark);
+            guide.remove();
+            added.delete(guide);
+            if (restoreFocus) firstBookmark.focus();
+          }
+          function onBookmark(event) {
+            if (event.target.closest?.('.bulei-bookmark-search, .bulei-bookmark-materials, .bulei-bookmark-notes')) dismiss();
+          }
+          close.addEventListener('click', dismiss);
+          close.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            event.stopPropagation();
+            dismiss();
+          });
+          tabs.addEventListener('click', onBookmark);
+        }
         function namedAncestor(el, suffix) {
           for (let current = el; current; current = current.parentElement) {
             if ([...current.classList].some(name => name.endsWith('_' + suffix))) return current;
@@ -220,6 +269,7 @@ function createBuleiFeedback(doc) {
             search.type = 'button';
             searchFeature.attach(search);
             const materials=decorate(tabs,'bulei-bookmark-materials','button');materialFeature.attach(materials);const notes=decorate(tabs,'bulei-bookmark-notes','button');notesFeature.attach(notes);
+            showBookmarkGuide(tabs, search);
           }
 
           const port = doc.querySelector('[data-sidebar-scrollport]');
@@ -265,7 +315,7 @@ function createBuleiFeedback(doc) {
         const observer = new win.MutationObserver(records => {
           if (records.some(record => !record.target.closest?.('[data-bulei-owned],.bulei-hero') && ![...added].some(el => el === record.target || el.contains(record.target)))) schedule();
         });
-        observer.observe(doc.body, { childList: true, subtree: true });
+        observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-content-phase', 'aria-modal'] });
         function layoutSettled(event) {
           if (event.propertyName === 'grid-template-columns' && event.target?.hasAttribute('data-bulei-frame')) schedule();
         }

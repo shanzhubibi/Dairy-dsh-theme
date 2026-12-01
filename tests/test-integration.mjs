@@ -22,6 +22,16 @@ let api;const cleanups=[],ctx={effect:fn=>{const c=fn();if(typeof c==='function'
 let registered;ctx.shortcuts={register:c=>{registered=c;return()=>registered=null},catalog:{getSnapshot:()=>[],subscribe:()=>()=>{}},config:{getSnapshot:()=>({revision:0})}};
 w.__ModuleLoader__={load:spec=>api=spec.factory(()=>({createElement:()=>({})}))};
 w.eval(fs.readFileSync('client.js','utf8'));api.apply(ctx);
+const guideKey = 'dairy-dsh-theme-bookmark-guide-seen';
+const bookmarkGuide = d.querySelector('.bulei-bookmark-guide');
+assert.ok(bookmarkGuide);
+assert.equal(w.localStorage.getItem(guideKey), '1');
+d.querySelector('.bulei-bookmark-search').dispatchEvent(new w.MouseEvent('click', {bubbles:true}));
+assert.equal(d.querySelector('.bulei-bookmark-guide'), null);
+d.querySelector('.bulei-bookmark-search').click();
+for (const cleanup of cleanups.splice(0).reverse()) cleanup();
+api.apply(ctx);
+assert.equal(d.querySelector('.bulei-bookmark-guide'), null);
 assert.ok(d.querySelector('[data-sidebar-right-guide-entry]').hasAttribute('data-bulei-paper-surface'));
 assert.ok(d.querySelector('[data-legacy-guide-entry]').hasAttribute('data-bulei-paper-surface'));
 for (const control of d.querySelectorAll('[data-terminal-launch], [data-terminal-shell]')) {
