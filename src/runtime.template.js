@@ -164,6 +164,9 @@ function createBuleiFeedback(doc) {
           // Native settings and dock guide chrome share the paper treatment.
           // Editor/terminal/webview content is deliberately outside these marks.
           for (const el of doc.querySelectorAll('[data-shortcut-modal="settings"], [data-shortcut-modal="settings"] [class$="_card"], [data-shortcut-modal="settings"] [class*="_card "], [data-shortcut-modal="settings"] [class$="_balanceCard"], [data-shortcut-modal="settings"] [class*="_balanceCard "], [data-sidebar-right-guide] button[class$="_entry"], [data-slot="sidebar.right.tab.guide.entry"] :is(button,[role="button"]), [data-slot="sidebar.right.tab.guide"] button[class$="_entry"]')) {
+            // Split launchers use native positioning for their inner buttons.
+            const guideEntry = el.closest('[data-sidebar-right-guide-entry]');
+            if (guideEntry && guideEntry !== el) continue;
             mark(el, 'data-bulei-paper-surface');
             if (!observed.has(el)) { resize.observe(el); observed.add(el); }
             paintPopup(el);
@@ -177,13 +180,16 @@ function createBuleiFeedback(doc) {
           }
           // Known built-in work surfaces only. Independent plugin pages and
           // editor/terminal/web content remain outside this control contract.
-          const controlRoots = new Set(doc.querySelectorAll('[role="dialog"], [data-shortcut-modal="settings"], [class$="_sidechat"], [class*="_editorTreePanel"], [class$="_subagent"]'));
+          // DSH gives the navigation drawer dialog semantics for focus trapping.
+          // It is a sidebar, so its shell and menu launchers keep their sidebar styling.
+          const dialog = '[role="dialog"]:not([data-shortcut-modal="sidebar"])';
+          const controlRoots = new Set(doc.querySelectorAll(dialog + ', [data-shortcut-modal="settings"], [class$="_sidechat"], [class*="_editorTreePanel"], [class$="_subagent"]'));
           for (const lens of doc.querySelectorAll('[class$="_lensBody"]')) {
             const root = namedAncestor(lens, 'root');
             if (root) controlRoots.add(root);
           }
           for (const root of controlRoots) if (!root.closest('.bulei-search-panel,[data-bulei-owned]')) mark(root, 'data-bulei-controls');
-          const paperParts = '[role="dialog"], [role="dialog"] [class$="_popupRow"], [role="dialog"] button[aria-haspopup], [class$="_sidechatComposer"], [class$="_commitInputWrap"], [data-shortcut-modal="settings"] :is([class*="_card_"], [class*="_balanceCard_"], [class$="_rowCard"], [class*="_rowCard "], [class$="_setupCard"], [class$="_addPanel"], [class$="_group"]:has(> [class$="_groupHeading"]), [class$="_toggleCard"])';
+          const paperParts = dialog + ', ' + dialog + ' [class$="_popupRow"], ' + dialog + ' button[aria-haspopup], [class$="_sidechatComposer"], [class$="_commitInputWrap"], [data-shortcut-modal="settings"] :is([class*="_card_"], [class*="_balanceCard_"], [class$="_rowCard"], [class*="_rowCard "], [class$="_setupCard"], [class$="_addPanel"], [class$="_group"]:has(> [class$="_groupHeading"]), [class$="_toggleCard"])';
           for (const el of doc.querySelectorAll(paperParts + ', [data-shortcut-modal="settings"] button[aria-haspopup], [data-shortcut-modal="settings"] button[aria-pressed], [data-shortcut-modal="settings"] button[class$="_addButton"]')) {
             if (el.closest('.bulei-search-panel,[data-bulei-owned]')) continue;
             if (el.matches('button[aria-pressed]') && el.parentElement?.closest('[data-bulei-paper-surface]')) continue;
@@ -294,7 +300,10 @@ function createBuleiFeedback(doc) {
       return {
         inject: ['theme', 'slots', 'sessions', 'uiWorkspace', 'uiConversation', 'shortcuts'],
         apply(ctx) {
-          ctx.effect(() => ctx.theme.overrideTokens('bulei-sketchbook', TOKENS), 'bulei: palette');
+          const tokens = document.documentElement.hasAttribute('data-windows-titlebar')
+            ? { ...TOKENS, '--dsw-specific-sidebar-fill': { light: '#f7f3e9', dark: '#272d30' } }
+            : TOKENS;
+          ctx.effect(() => ctx.theme.overrideTokens('bulei-sketchbook', tokens), 'bulei: palette');
           ctx.effect(() => mountDocument(document, ctx), 'bulei: paper and pencil');
           ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({
             name: 'conversation.hero.brand.mark', priority: 100,

@@ -1,3 +1,4 @@
+export const DEFAULT_WELCOME_TITLE = 'Start anywhere';
 export const welcomeAsset={id:'welcome',name:'欢迎图文',ratio:2168/725};
 export const catalog=Object.fromEntries(['peek','sleep','leaves','flower','stars','tape'].map(id=>[id,{id,name:({peek:'布蕾探头',sleep:'蜷睡布蕾',leaves:'一小枝叶',flower:'两朵小花',stars:'星星碎片',tape:'纸胶带'})[id],ratio:id==='tape'?3:2}]));
 catalog.welcome=welcomeAsset;

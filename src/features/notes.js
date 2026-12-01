@@ -1,6 +1,10 @@
 function createBuleiNotes(doc, ctx = {}) {
   const win = doc.defaultView, key = 'bulei-global-notes-v2', legacyKey = 'bulei-global-notes-v1';
   const commandId = 'bulei.notes.toggle';
+  const platform = ctx.shortcuts?.platform ?? doc.documentElement.dataset.platform;
+  const modifierHint = platform === 'windows' || platform === 'win32'
+    ? '请按带 Ctrl、Alt 或 Win 的组合键'
+    : platform === 'linux' ? '请按带 Ctrl 或 Alt 的组合键' : '请按带 Command、Control 或 Option 的组合键';
   const styles = [
     {id:'pink',label:'淡粉便签'}, {id:'fold',label:'奶黄折角'},
     {id:'grid',label:'鼠尾草方格'}, {id:'ruled',label:'奶白横线'},
@@ -14,6 +18,10 @@ function createBuleiNotes(doc, ctx = {}) {
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '便利贴款式库');
   panel.innerHTML = '<header><strong>便利贴</strong><button data-toggle>全部隐藏</button><button data-close aria-label="关闭款式库">×</button></header><div class="notes-styles"></div><div class="notes-shortcuts"><button data-shortcut>设置快捷键</button><button data-clear-shortcut hidden>清除快捷键</button><button data-cancel-shortcut hidden>取消录制</button></div><footer role="status"></footer>';
   panel.dataset.buleiOwned = 'notes';
+  const shortcutStatus = doc.createElement('p');
+  shortcutStatus.className = 'notes-shortcut-status';
+  shortcutStatus.setAttribute('role', 'status');
+  panel.querySelector('.notes-shortcuts').after(shortcutStatus);
   const notice = doc.createElement('div'); notice.className = 'bulei-notes-notice';
   notice.dataset.buleiOwned = 'notes'; notice.hidden = true; notice.setAttribute('role', 'status');
   doc.body.append(world, panel, notice);
@@ -151,6 +159,7 @@ function createBuleiNotes(doc, ctx = {}) {
   }
   async function stopRecording() {
     recording=false;recordingReady=false;
+    shortcutStatus.textContent='';
     panel.querySelector('[data-cancel-shortcut]').hidden=true;
     if(ctx.shortcuts){try{await ctx.shortcuts.recording(false)}catch{}}
     updateShortcut();
@@ -162,30 +171,30 @@ function createBuleiNotes(doc, ctx = {}) {
     panel.querySelector('[data-clear-shortcut]').hidden=!entry?.binding;
   }
   async function beginRecording() {
-    if(!ctx.shortcuts||shortcutBusy)return;
-    tell('设置隐藏／显示全部便利贴的快捷键，请按下组合键');
+    if(!ctx.shortcuts||recording||shortcutBusy)return;
     recording=true;recordingReady=false;recordRevision=ctx.shortcuts.config.getSnapshot().revision;
     panel.querySelector('[data-shortcut]').textContent='请按组合键…';panel.querySelector('[data-cancel-shortcut]').hidden=false;
-    try{await ctx.shortcuts.recording(true);if(recording&&!disposed)recordingReady=true;else await ctx.shortcuts.recording(false)}catch{await stopRecording();status.textContent='快捷键录制未能启动，请重试';}
+    shortcutStatus.textContent=modifierHint+'，按 Esc 取消';
+    try{await ctx.shortcuts.recording(true);if(recording&&!disposed)recordingReady=true;else await ctx.shortcuts.recording(false)}catch{await stopRecording();shortcutStatus.textContent='快捷键录制未能启动，请重试';}
   }
   async function writeShortcut(operation) {
     if(shortcutBusy)return;shortcutBusy=true;
-    try{const result=await ctx.shortcuts.edit(operation,recordRevision);if(result.status!=='saved'){status.textContent='快捷键未保存，请重新录制后重试';return;}status.textContent='快捷键已保存';await stopRecording();}
-    catch{status.textContent='快捷键保存失败，原设置保留';}finally{shortcutBusy=false;}
+    try{const result=await ctx.shortcuts.edit(operation,recordRevision);if(result.status!=='saved'){shortcutStatus.textContent='快捷键未保存，请重新录制后重试';return;}await stopRecording();shortcutStatus.textContent=operation.binding?'快捷键已保存':'快捷键已清除';}
+    catch{shortcutStatus.textContent='快捷键保存失败，原设置保留';}finally{shortcutBusy=false;}
   }
   async function recordKey(e) {
-    if(!recording)return;if(e.isComposing||e.key==='Process'||e.key==='Dead')return;
+    if(!recording)return;if(e.isComposing||e.key==='Process'||e.key==='Dead'||e.getModifierState?.('AltGraph'))return;
     e.preventDefault();e.stopImmediatePropagation();
     if(e.key==='Escape'){await stopRecording();return;}if(!recordingReady||e.repeat||/^(Control|Alt|Shift|Meta)(Left|Right)$/.test(e.code))return;
     const modifiers=['control','alt','shift','meta'].filter(k=>({control:e.ctrlKey,alt:e.altKey,shift:e.shiftKey,meta:e.metaKey})[k]);
-    if(!e.ctrlKey&&!e.metaKey&&!e.altKey){status.textContent='请使用带 Command、Control 或 Option 的组合键';return;}
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey){shortcutStatus.textContent=modifierHint;return;}
     try{const result=ctx.shortcuts.describeBinding({code:e.code,modifiers});const conflicts=result.conflicts.filter(id=>id!==commandId);
-      if(result.issue||conflicts.length){const catalog=[...ctx.shortcuts.catalog.getSnapshot(),...ctx.shortcuts.fixedCatalog.getSnapshot()];status.textContent=conflicts.length?'快捷键已被占用：'+conflicts.map(id=>catalog.find(row=>row.id===id)?.label||id).join('、'):'该组合键不可用，请换一个';return;}
+      if(result.issue||!result.binding||conflicts.length){const catalog=[...ctx.shortcuts.catalog.getSnapshot(),...ctx.shortcuts.fixedCatalog.getSnapshot()];shortcutStatus.textContent=conflicts.length?'快捷键已被占用：'+conflicts.map(id=>catalog.find(row=>row.id===id)?.label||id).join('、'):'该组合键不可用，请换一个';return;}
       await writeShortcut({type:'set',id:commandId,binding:result.binding});
-    }catch{status.textContent='该组合键不受支持，请换一个';}
+    }catch{shortcutStatus.textContent='该组合键不受支持，请换一个';}
   }
   function open(value) {
-    if(!value){cancelGesture();save();if(recording)void stopRecording();}
+    if(!value){cancelGesture();save();if(!panel.hidden)shortcutStatus.textContent='';if(recording)void stopRecording();}
     if(panel.hidden!==!value)panel.hidden=!value;button?.setAttribute('aria-expanded',String(value));
     if(value){updateShortcut();doc.dispatchEvent(new win.CustomEvent('bulei-panel-open',{detail:'notes'}));}
   }

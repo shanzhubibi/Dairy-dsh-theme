@@ -2,7 +2,7 @@
 
 An unofficial DeepSeek Harness theme with cream paper, sage bookmarks, 40 stickers and six sticky-note styles.
 
-Release candidate: **1.19.0-beta.2**. Not publicly released yet. Native Windows acceptance is still required before public release; simulated Windows DOM tests are not native Windows validation.
+Release candidate: **1.19.0-beta.2**. Not publicly released yet. Desktop acceptance covers Apple silicon macOS and a single-display Windows 11 ARM64 VM running the x64 application under emulation.
 
 After release, download the installable ZIP, extract it to a permanent folder and add that folder in DSH plugin management. End users do not need Node.js. See [installation](docs/INSTALL.en.md), [compatibility](docs/COMPATIBILITY.md) and [development](docs/DEVELOPMENT.md).
 

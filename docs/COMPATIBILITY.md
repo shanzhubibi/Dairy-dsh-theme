@@ -6,9 +6,9 @@
 | 候选版 macOS 27.2.1 / arm64 / DSH 0.2.2-rc.5 | 独立客户端安装、使用、退出重启、升级与回退通过 | 见 MAC_ACCEPTANCE.md；日常主题未替换 |
 | 发行候选版逻辑 | 本仓库回归检查 | DOM 模拟不是客户端真机 |
 | Windows 平台标记、字体与标题栏保护 | 专项自动检查及 Chromium 合成页面 | 在 macOS 执行，非 Windows 系统 |
-| Windows / macOS / Linux CI | 2026-11-24 三平台构建、回归、Chromium 与打包检查通过 | Windows DSH 原生客户端仍待真机验收 |
-| Windows 11 x64 DSH | 最终人工验收待完成 | 正式发布阻断项 |
-| Windows ARM64、其他 DSH 版本、Linux | 未验证 | 不宣称支持 |
+| Windows / macOS / Linux CI | 2026-11-24 基线三平台检查通过 | 最新候选提交检查状态见 GitHub Actions |
+| Windows 11 ARM64 单屏 VM / DSH 0.2.2-rc.5 x64 仿真 | 客户端与发现页安装验收通过 | 不覆盖 x64 真机和跨屏 |
+| Linux 客户端及其他 DSH 版本 | 尚未验证 | 仅声明已有的自动检查覆盖 |
 
 使用同一份 Web UI 插件，按 DSH 的 `data-platform` 与 `data-windows-titlebar` 标记适配，不制作伪装成 Windows 安装器的文件。Windows 顶部原生标题栏按 DSH 提供的实际高度保护；手写字使用随包字体，其他文字回退至系统字体。
 

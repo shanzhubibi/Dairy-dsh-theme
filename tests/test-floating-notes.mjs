@@ -3,13 +3,14 @@ import fs from 'node:fs';
 import {Window} from 'happy-dom';
 const source=fs.readFileSync('src/features/notes.js','utf8');
 const key='bulei-global-notes-v2',oldKey='bulei-global-notes-v1';
-function setup(storage={}){
+function setup(storage={},platform='macos'){
  const win=new Window({url:'http://localhost/notes-test'});win.innerWidth=1100;win.innerHeight=800;
  const frames=new Map();let frameId=0;win.requestAnimationFrame=fn=>{frames.set(++frameId,fn);return frameId};win.cancelAnimationFrame=id=>frames.delete(id);const flush=()=>{const batch=[...frames.values()];frames.clear();batch.forEach(fn=>fn(0))};
  const capture=new WeakMap();win.HTMLElement.prototype.setPointerCapture=function(id){capture.set(this,id)};win.HTMLElement.prototype.hasPointerCapture=function(id){return capture.get(this)===id};win.HTMLElement.prototype.releasePointerCapture=function(){capture.delete(this)};
  for(const[k,v]of Object.entries(storage))win.localStorage.setItem(k,v);
  win.eval(source+';window.makeNotes=createBuleiNotes;');let command,catalog=[],listeners=[],rev=0;const recordings=[];let mode='okay';
  const shortcuts={catalog:{getSnapshot:()=>catalog,subscribe:fn=>{listeners.push(fn);return()=>listeners=listeners.filter(x=>x!==fn)}},config:{getSnapshot:()=>({revision:rev,status:'ready'})},fixedCatalog:{getSnapshot:()=>[{id:'reserved.action',label:'已有操作'}]},register:c=>{command=c;catalog=[{id:c.id,keys:[],binding:null}];return()=>command=null},recording:async v=>{recordings.push(v)},describeBinding:b=>({binding:b,keys:b?['⌘','Y']:[],issue:mode==='issue'?'reserved':null,conflicts:mode==='conflict'?['reserved.action']:[]}),edit:async (op,revision)=>{assert.equal(revision,rev);rev++;catalog=[{id:command.id,binding:op.binding,keys:op.binding?['⌘','Y']:[]}];listeners.forEach(fn=>fn());return {status:'saved'}}};
+ shortcuts.platform=platform;
  const doc=win.document,button=doc.createElement('button');doc.body.append(button);const api=win.makeNotes(doc,{shortcuts});api.attach(button);
  const q=s=>doc.querySelector(s),all=()=>[...doc.querySelectorAll('.bulei-floating-note')],saved=()=>JSON.parse(win.localStorage.getItem(key));
  const point=(el,type,x,y)=>el.dispatchEvent(new win.PointerEvent(type,{bubbles:true,pointerId:1,button:0,clientX:x,clientY:y}));
@@ -34,11 +35,20 @@ for(let i=0;i<10;i++){
 }
 t.button.click();assert.equal(t.q('.bulei-notes').hidden,false);t.q('[data-toggle]').click();assert.equal(t.saved().hidden,true);t.q('[data-add]').click();assert.equal(t.saved().hidden,false);assert.equal(t.q('.bulei-notes').hidden,true);assert.equal(t.all().length,3);assert.equal(t.doc.activeElement,t.all()[2].querySelector('textarea'));assert.equal(t.q('textarea'),field);
 t.all()[2].querySelector('.note-delete').click();assert.equal(t.all().length,2);t.q('.bulei-notes-notice button').click();assert.equal(t.all().length,3);assert.equal(t.q('textarea'),field);
-t.button.click();await t.q('[data-shortcut]').onclick();assert.ok(t.recordings.includes(true));t.mode('conflict');t.doc.dispatchEvent(new t.win.KeyboardEvent('keydown',{bubbles:true,key:'y',code:'KeyY',metaKey:true}));await new Promise(r=>setTimeout(r,0));assert.ok(t.q('footer').textContent.includes('已有操作'));t.mode('okay');t.doc.dispatchEvent(new t.win.KeyboardEvent('keydown',{bubbles:true,key:'y',code:'KeyY',metaKey:true}));await new Promise(r=>setTimeout(r,0));assert.ok(t.q('[data-shortcut]').textContent.includes('⌘'));assert.equal(t.recordings.at(-1),false);
+t.button.click();await t.q('[data-shortcut]').onclick();assert.ok(t.recordings.includes(true));assert.match(t.q('.notes-shortcut-status').textContent,/Command/);t.mode('conflict');t.doc.dispatchEvent(new t.win.KeyboardEvent('keydown',{bubbles:true,key:'y',code:'KeyY',metaKey:true}));await new Promise(r=>setTimeout(r,0));assert.match(t.q('.notes-shortcut-status').textContent,/已有操作/);t.mode('okay');t.doc.dispatchEvent(new t.win.KeyboardEvent('keydown',{bubbles:true,key:'y',code:'KeyY',metaKey:true}));await new Promise(r=>setTimeout(r,0));assert.ok(t.q('[data-shortcut]').textContent.includes('⌘'));assert.equal(t.recordings.at(-1),false);
 const oldHidden=t.saved().hidden;t.command().resolve({modal:null}).run();assert.equal(t.saved().hidden,!oldHidden);assert.equal(t.command().resolve({modal:'settings'}).status,'pass');
 await t.q('[data-clear-shortcut]').onclick();await new Promise(r=>setTimeout(r,0));assert.equal(t.q('[data-shortcut]').textContent,'设置快捷键');
 const modal=t.doc.createElement('div');modal.setAttribute('aria-modal','true');t.doc.body.append(modal);await new Promise(r=>setTimeout(r,0));assert.ok(t.q('.bulei-notes-world').classList.contains('modal-covered'));modal.remove();await new Promise(r=>setTimeout(r,0));assert.ok(!t.q('.bulei-notes-world').classList.contains('modal-covered'));
 const restored=t.win.localStorage.getItem(key);t.close();assert.equal(t.doc.querySelector('[data-bulei-owned]'),null);assert.equal(t.command(),null);
+const windows=setup({},'windows');
+windows.button.click();await windows.q('[data-shortcut]').onclick();
+assert.match(windows.q('.notes-shortcut-status').textContent,/Ctrl、Alt 或 Win/);
+windows.mode('conflict');
+windows.doc.dispatchEvent(new windows.win.KeyboardEvent('keydown',{bubbles:true,key:'n',code:'KeyN',ctrlKey:true}));
+assert.match(windows.q('.notes-shortcut-status').textContent,/已有操作/);
+windows.doc.dispatchEvent(new windows.win.KeyboardEvent('keydown',{bubbles:true,key:'Escape',code:'Escape'}));
+assert.equal(windows.q('.notes-shortcut-status').textContent,'');
+windows.close();
 const r=setup({[key]:restored});assert.deepEqual(r.saved(),JSON.parse(restored));assert.equal(r.all().length,3);r.close();
 const bad=setup({[key]:'{broken'});assert.equal(bad.q('[data-add]').disabled,true);bad.q('[data-add]').click();bad.close();assert.equal(bad.win.localStorage.getItem(key),'{broken');
 const failed=setup();failed.q('[data-add]').click();const failingField=failed.q('textarea');const originalStorage=failed.win.localStorage;Object.defineProperty(failed.win,'localStorage',{configurable:true,value:{getItem:k=>originalStorage.getItem(k),setItem:()=>{throw Error('quota')}}});failingField.value='保存失败也保留';failingField.dispatchEvent(new failed.win.Event('input'));failed.q('[data-close]').click();assert.equal(failingField.value,'保存失败也保留');assert.ok(failed.q('footer').textContent.includes('保存失败'));failed.close();

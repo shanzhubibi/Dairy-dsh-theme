@@ -150,17 +150,30 @@ html[data-bulei-theme] [data-sidebar-scrollport] {
   overscroll-behavior-y: contain;
 }
 .bulei-book-edge {
+  --bulei-book-edge-width: 23px;
   position: fixed;
   inset: 0;
   box-sizing: border-box;
   border: 30px solid transparent;
   border-image-source: var(--bulei-book-frame-image);
   border-image-slice: 75;
-  border-image-width: 23px;
+  border-image-width: var(--bulei-book-edge-width);
   border-image-repeat: stretch;
   z-index: 3;
   pointer-events: none;
   user-select: none;
+}
+/* DSH uses the sidebar token for the native controls and the drag strip.
+   Tint both together and keep the entire illustrated frame below the caption. */
+html[data-bulei-theme][data-windows-titlebar]:not([data-fullscreen]) body {
+  background-image: linear-gradient(
+    var(--dsw-specific-sidebar-fill, var(--bulei-paper)) 0 var(--dsh-windows-titlebar-height, 0px),
+    transparent calc(var(--dsh-windows-titlebar-height, 0px) + 5px)
+  );
+}
+html[data-bulei-theme][data-windows-titlebar]:not([data-fullscreen]) .bulei-book-edge {
+  top: var(--dsh-windows-titlebar-height, 0px);
+  border-image-width: 15px var(--bulei-book-edge-width) var(--bulei-book-edge-width);
 }
 [data-bulei-sidebar] { border-right: 0; }
 [data-bulei-sidebar]::after {
@@ -217,7 +230,7 @@ html[data-bulei-theme][data-platform='darwin'] [data-bulei-sidebar] > [class*='_
     height: auto !important;
     border-radius: 12px;
   }
-  .bulei-book-edge { border-image-width: 18px; }
+  .bulei-book-edge { --bulei-book-edge-width: 18px; }
   .bulei-page-tabs { display: none; }
   [data-bulei-sidebar]::after { width: 10px; }
 }
@@ -907,6 +920,8 @@ body[data-ds-dark-theme] .sticker-v2 button{background:#4e5847}
 .note-sample{display:block;width:145px;height:100px;padding:16px 12px;text-align:left;font-size:12px;line-height:1.7;color:#68524b;background:#f0d8cf;background-image:var(--bulei-paper-grain);border:1px solid #bb9d93;border-radius:2px 4px 7px 3px;box-shadow:1px 3px 5px #0001}
 .notes-shortcuts{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
 .notes-shortcuts button{text-decoration:underline;text-underline-offset:3px}
+.notes-shortcut-status{margin:6px 0 0;font-size:12px;overflow-wrap:anywhere}
+.notes-shortcut-status:empty{display:none}
 .bulei-notes footer{font-size:12px;min-height:18px;margin-top:8px;overflow-wrap:anywhere;opacity:.85}
 .bulei-notes-world{position:fixed;inset:0;pointer-events:none;z-index:60}
 .bulei-notes-world.modal-covered{visibility:hidden;pointer-events:none}

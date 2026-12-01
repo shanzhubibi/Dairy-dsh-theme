@@ -1,6 +1,6 @@
 # Install, update and roll back
 
-This is an unofficial theme plugin, not the DSH application. Release candidate: **1.19.0-beta.2**, not publicly released. Native macOS acceptance covers DSH 0.2.2-rc.5 on Apple silicon. Native Windows acceptance remains pending; Windows CI alone does not establish desktop support.
+This is an unofficial theme plugin, not the DSH application. Release candidate: **1.19.0-beta.2**, not publicly released. Native macOS acceptance covers DSH 0.2.2-rc.5 on Apple silicon. Desktop acceptance also covers DSH 0.2.2-rc.5 under x64 emulation in a single-display Windows 11 ARM64 VM. See [distribution acceptance](MARKET_ACCEPTANCE.md).
 
 ## Install
 
