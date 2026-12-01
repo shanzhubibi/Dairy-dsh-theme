@@ -1,4 +1,4 @@
-# Bulei Sketchbook for DSH
+# Dairy-DSH-Theme
 
 An unofficial DeepSeek Harness theme with cream paper, sage bookmarks, 40 stickers and six sticky-note styles.
 

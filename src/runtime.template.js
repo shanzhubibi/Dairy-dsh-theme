@@ -3,7 +3,7 @@
   const TOKENS = __TOKENS__;
   const CSS = __CSS__;
   const ART = __ART__;
-  const ID = '@local/dsh-theme-bulei-sketchbook';
+  const ID = '@local/dairy-dsh-theme';
 
   window.__ModuleLoader__.load({
     id: ID,
@@ -13,8 +13,8 @@
 
       function Hero() {
         return h('div', { className: 'bulei-hero' },
-          h('img', { className: 'bulei-hero-light', src: ART.hero, alt: 'Bulei and Bibi', draggable: false }),
-          h('img', { className: 'bulei-hero-dark', src: ART.heroDark, alt: 'Bulei and Bibi', draggable: false }));
+          h('img', { className: 'bulei-hero-light', src: ART.hero, alt: '小狗手绘插画', draggable: false }),
+          h('img', { className: 'bulei-hero-dark', src: ART.heroDark, alt: '小狗手绘插画', draggable: false }));
       }
 
       function Paw({ size = 20 }) {

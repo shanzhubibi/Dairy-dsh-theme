@@ -4,18 +4,18 @@ This is an unofficial theme plugin, not the DSH application. Release candidate: 
 
 ## Install
 
-1. Once published, download `bulei-sketchbook-1.19.0-beta.2.zip` and `SHA256SUMS.txt` from the matching GitHub Release. The automatically generated **Source code** archives are not installable builds.
+1. Once published, download `dairy-dsh-theme-1.19.0-beta.2.zip` and `SHA256SUMS.txt` from the matching GitHub Release. The automatically generated **Source code** archives are not installable builds.
 2. Extract the ZIP to a permanent folder. The plugin root contains `package.json`, `client.js`, `index.js` and `cordis.patch.yml`. End users do not need Node.js or npm.
 3. In DSH, open Plugins → Add plugin and select the extracted plugin root. If your DSH version asks for an installation source, enter the full folder path. Follow DSH's confirmation screen and enable the theme.
 4. If the UI does not refresh, completely quit DSH and reopen it. Enable only one full UI theme at a time. Keep the extracted folder; a linked installation still uses it.
 
 ## Verify the download (optional)
 
-On macOS, run `shasum -a 256 bulei-sketchbook-1.19.0-beta.2.zip`. On Windows PowerShell, run `Get-FileHash .\bulei-sketchbook-1.19.0-beta.2.zip -Algorithm SHA256`. Compare the full value with `SHA256SUMS.txt`.
+On macOS, run `shasum -a 256 dairy-dsh-theme-1.19.0-beta.2.zip`. On Windows PowerShell, run `Get-FileHash .\dairy-dsh-theme-1.19.0-beta.2.zip -Algorithm SHA256`. Compare the full value with `SHA256SUMS.txt`.
 
 ## Update and roll back
 
-Finish layout editing and save first. Keep the old plugin folder and a private backup of the DSH profile before switching versions. Extract the new build into a new permanent folder and replace the plugin through DSH. Directory installation does not provide automatic updates. Do not change the module ID or enable two copies.
+Finish layout editing and save first. Keep the old plugin folder and a private backup of the DSH profile before switching versions. Extract the new build into a new permanent folder and replace the plugin through DSH. Directory installation does not provide automatic updates. If upgrading from the earlier local candidate, finish editing and save, uninstall the old theme through Plugins, and install `@local/dairy-dsh-theme` in the same DSH profile. Theme data stays in that profile.
 
 To roll back, disable the new build and reinstall the preserved old directory. If the older build cannot read new data, restore your private pre-update profile backup. Uninstalling does not automatically erase theme settings. Never clear all DSH data simply to uninstall the theme, and never upload a profile or credentials to GitHub.
 

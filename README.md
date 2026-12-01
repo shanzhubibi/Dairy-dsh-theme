@@ -1,6 +1,6 @@
-# 布蕾的手绘本 · DSH 主题
+# Dairy-DSH-Theme
 
-奶油纸页、鼠尾草绿书签、40 款动物和植物贴纸，以及六种便利贴样式。非官方 DeepSeek Harness 主题。
+一本有小狗陪伴的 DSH 手绘本主题，包含彩铅纸页、贴纸和便利贴。 非官方 DeepSeek Harness 主题。
 
 **当前为发布候选版 `1.19.0-beta.2`，尚未公开发布。已在 Apple silicon Mac 和单屏 Windows 11 ARM64 虚拟机完成 DSH 客户端验收。Windows 虚拟机运行 x64 仿真客户端。**
 
@@ -8,7 +8,7 @@
 
 ## 安装
 
-发布后，从 GitHub Releases 下载 `bulei-sketchbook-1.19.0-beta.2.zip`，解压到固定位置。在 DSH 的插件管理中添加解压后的插件目录（含 `package.json` 与 `cordis.patch.yml`），启用通常立即生效，必要时完整退出 DSH 后重启。当前尚无公开下载链接。
+发布后，从 GitHub Releases 下载 `dairy-dsh-theme-1.19.0-beta.2.zip`，解压到固定位置。在 DSH 的插件管理中添加解压后的插件目录（含 `package.json` 与 `cordis.patch.yml`），启用通常立即生效，必要时完整退出 DSH 后重启。当前尚无公开下载链接。
 
 普通用户不需要 Node、npm 或开发工具。不要直接选择尚未构建的源码目录，也不要与另一套完整主题同时启用。详细步骤、更新和回退见 [安装说明](docs/INSTALL.md)。
 
