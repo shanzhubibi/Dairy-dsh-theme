@@ -1,10 +1,14 @@
 # 安装、更新和回退
 
-本说明针对 DSH 桌面客户端插件管理。原实现基线为 DSH 0.2.2-rc.3；本候选版已在 Mac / arm64 / DSH 0.2.2-rc.5 完成原生验收；也已在单屏 Windows 11 ARM64 虚拟机的 x64 仿真客户端完成验收。DSH 处于开发预览阶段，界面结构更新可能影响主题。
+**当前公开预发行版为 `1.19.0-beta.2`，仅支持 DSH `0.2.2-rc.5`。** 已在 Apple silicon Mac 真机和单屏 Windows 11 ARM64 虚拟机的 x64 仿真客户端验收。Linux 仅通过自动检查。
 
-## 首次安装
+## 从「发现」页安装
 
-1. 正式发布后下载 Releases 中的安装 ZIP，并核对同版本 `SHA256SUMS.txt`。不要将 GitHub 自动生成的 Source code ZIP 当作已构建安装包。
+在 DSH「插件」中启用「自定义插件索引」，进入「发现」，添加[项目索引](https://shanzhubibi.github.io/Dairy-dsh-theme/market/index.json)。搜索 `Dairy-DSH-Theme`，安装并启用。
+
+## 从 GitHub 下载 ZIP
+
+1. 从 [GitHub 预发行页](https://github.com/shanzhubibi/Dairy-dsh-theme/releases/tag/v1.19.0-beta.2) 下载安装 ZIP，并核对同版本 `SHA256SUMS.txt`。不要将 GitHub 自动生成的 Source code ZIP 当作已构建安装包。
 2. 解压到长期保留的目录，Windows 路径可以包含中文。插件根目录直接包含 `package.json`、`client.js`、`cordis.patch.yml`、`index.js`。
 3. 打开 DSH → 插件 → 添加插件，使用本地插件目录。若当前版本显示“安装来源”输入框，填写目录的完整路径。按 DSH 自身确认界面完成安装。
 4. 启用主题通常立即生效；若界面未更新，完整退出 DSH 后再启动。不要同时启用其他完整主题。

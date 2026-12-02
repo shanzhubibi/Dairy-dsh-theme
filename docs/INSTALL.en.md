@@ -1,10 +1,14 @@
 # Install, update and roll back
 
-This is an unofficial theme plugin, not the DSH application. Release candidate: **1.19.0-beta.2**, not publicly released. Native macOS acceptance covers DSH 0.2.2-rc.5 on Apple silicon. Desktop acceptance also covers DSH 0.2.2-rc.5 under x64 emulation in a single-display Windows 11 ARM64 VM. See [distribution acceptance](MARKET_ACCEPTANCE.md).
+**Public prerelease `1.19.0-beta.2` requires DSH `0.2.2-rc.5`.** Desktop verification covers Apple silicon Macs and the x64 client under emulation in a single-display Windows 11 ARM64 VM. Linux has automated coverage only.
 
-## Install
+## Install from Discover
 
-1. Once published, download `dairy-dsh-theme-1.19.0-beta.2.zip` and `SHA256SUMS.txt` from the matching GitHub Release. The automatically generated **Source code** archives are not installable builds.
+In Plugins, enable Custom plugin indexes and add the [project index](https://shanzhubibi.github.io/Dairy-dsh-theme/market/index.json) in Discover. Search for `Dairy-DSH-Theme`, install it, and enable the theme.
+
+## Install from a GitHub ZIP
+
+1. Download `dairy-dsh-theme-1.19.0-beta.2.zip` and `SHA256SUMS.txt` from the [GitHub prerelease](https://github.com/shanzhubibi/Dairy-dsh-theme/releases/tag/v1.19.0-beta.2). The automatically generated **Source code** archives are not installable builds.
 2. Extract the ZIP to a permanent folder. The plugin root contains `package.json`, `client.js`, `index.js` and `cordis.patch.yml`. End users do not need Node.js or npm.
 3. In DSH, open Plugins → Add plugin and select the extracted plugin root. If your DSH version asks for an installation source, enter the full folder path. Follow DSH's confirmation screen and enable the theme.
 4. If the UI does not refresh, completely quit DSH and reopen it. Enable only one full UI theme at a time. Keep the extracted folder; a linked installation still uses it.
