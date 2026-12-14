@@ -521,21 +521,30 @@ html[data-bulei-theme] [data-bulei-controls] {
   background-image: var(--bulei-paper-grain);
 }
 /* Inputs paint their silhouette as a background: replaced controls cannot
-   reliably render pseudo-elements. Preserve native padding and dimensions. */
+   reliably render pseudo-elements. Keep native dimensions while replacing
+   the host border and inset shadow, including its :focus rules. */
 html[data-bulei-theme] [data-bulei-field][data-bulei-popup-fitted] {
   background: var(--bulei-popup-art-light) center / 100% 100% no-repeat !important;
-  border-color: transparent;
-  border-radius: 0;
-  box-shadow: none;
+  --bulei-field-error-art: var(--bulei-popup-art-light-error);
+  --bulei-field-error-focus-art: var(--bulei-popup-art-light-error-focus);
+  border-color: transparent !important;
+  border-radius: 13px;
+  box-shadow: none !important;
   color: var(--bulei-ink);
   caret-color: var(--bulei-ink);
 }
 html[data-bulei-theme] body[data-ds-dark-theme] [data-bulei-field][data-bulei-popup-fitted] {
   background-image: var(--bulei-popup-art-dark) !important;
+  --bulei-field-error-art: var(--bulei-popup-art-dark-error);
+  --bulei-field-error-focus-art: var(--bulei-popup-art-dark-error-focus);
+}
+html[data-bulei-theme] body [data-bulei-field][data-bulei-popup-fitted][aria-invalid='true'] {
+  background-image: var(--bulei-field-error-art) !important;
+  --bulei-control-focus-art: var(--bulei-field-error-focus-art);
 }
 html[data-bulei-theme] [data-bulei-field]::before { display: none; }
 html[data-bulei-theme] [data-bulei-field]::placeholder { color: color-mix(in srgb, var(--bulei-ink) 76%, var(--bulei-paper)); }
-html[data-bulei-theme] [data-bulei-controls] :is(button,input,textarea,select,[tabindex]):focus-visible {
+html[data-bulei-theme] [data-bulei-controls] :is(button,input,textarea,select,[tabindex]):focus-visible:where(:not([data-bulei-native-field])) {
   outline: 2px solid var(--bulei-sage);
   outline-offset: -2px;
 }
@@ -638,15 +647,6 @@ html[data-bulei-theme] [data-shortcut-modal='settings'] [data-bulei-paper-surfac
   box-sizing: border-box;
 }
 html[data-bulei-theme] [data-shortcut-modal='settings'] button[data-bulei-paper-surface] { padding: 8px 14px; }
-html[data-bulei-theme] [data-shortcut-modal='settings'] button[data-bulei-paper-surface][aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px var(--bulei-sage) !important;
-  border-radius: 14px 12px 15px 11px;
-}
-
-html[data-bulei-theme] [data-shortcut-modal='settings'] [data-bulei-paper-surface]:has(> button[aria-pressed='true']) {
-  box-shadow: inset 0 0 0 2px var(--bulei-sage) !important;
-  border-radius: 16px 14px 17px 13px;
-}
 html[data-bulei-theme] [data-bulei-controls] [class$='_switchTrack'] {
   border-color: var(--bulei-line);
   border-radius: 10px 8px 11px 9px;
@@ -660,9 +660,10 @@ html[data-bulei-theme] [data-shortcut-modal='settings'] button:not([data-bulei-p
   border-radius: 8px 6px 9px 7px;
 }
 
-html[data-bulei-theme] [data-shortcut-modal='settings'] [data-bulei-paper-surface][class*='_card']:has(button[aria-pressed='true']) {
-  box-shadow: inset 0 0 0 2px var(--bulei-sage) !important;
-  border-radius: 16px 14px 17px 13px;
+/* Highlight the chosen appearance tile, rather than the whole settings card. */
+html[data-bulei-theme] [data-shortcut-modal='settings'] button[aria-pressed='true']:not([data-bulei-paper-surface]) {
+  background-color: color-mix(in srgb, var(--bulei-sage) 18%, var(--bulei-paper));
+  border-color: color-mix(in srgb, var(--bulei-sage) 76%, var(--bulei-line));
 }
 
 html[data-bulei-theme] [role='dialog'] button { border-radius: 8px 6px 9px 7px; }
@@ -677,6 +678,33 @@ html[data-bulei-theme] [class$='_commitInputWrap']:focus-within {
   outline: 1px solid var(--bulei-sage);
   outline-offset: -3px;
   border-radius: 10px 8px 11px 9px;
+}
+
+/* Sized paper controls use the same contour for resting and focused edges. */
+html[data-bulei-theme] [data-bulei-popup-fitted] {
+  --bulei-control-focus-art: var(--bulei-popup-art-light-focus);
+}
+html[data-bulei-theme] body[data-ds-dark-theme] [data-bulei-popup-fitted] {
+  --bulei-control-focus-art: var(--bulei-popup-art-dark-focus);
+}
+html[data-bulei-theme] body [data-shortcut-modal='settings'] button[data-bulei-paper-surface][data-bulei-popup-fitted][aria-pressed='true'] {
+  background-image: var(--bulei-control-focus-art) !important;
+}
+html[data-bulei-theme] body [data-bulei-field][data-bulei-popup-fitted]:focus,
+html[data-bulei-theme] body [data-bulei-field][data-bulei-popup-fitted][aria-invalid='true']:focus,
+html[data-bulei-theme] body [data-bulei-paper-surface][data-bulei-popup-fitted]:is(button,[role='button'],[role='combobox']):focus-visible,
+html[data-bulei-theme] body [data-bulei-paper-surface][data-bulei-popup-fitted]:is([class$='_sidechatComposer'],[class$='_commitInputWrap']):focus-within {
+  background-image: var(--bulei-control-focus-art) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+@media (forced-colors: active) {
+  html[data-bulei-theme] body [data-bulei-field][data-bulei-popup-fitted]:focus-visible,
+  html[data-bulei-theme] body [data-bulei-paper-surface][data-bulei-popup-fitted]:is(button,[role='button'],[role='combobox']):focus-visible,
+  html[data-bulei-theme] body [data-bulei-paper-surface][data-bulei-popup-fitted]:is([class$='_sidechatComposer'],[class$='_commitInputWrap']):focus-within {
+    outline: 2px solid Highlight !important;
+    outline-offset: -2px;
+  }
 }
 
 /* A fitted paper outline sits inside the element's rectangular box. Keep

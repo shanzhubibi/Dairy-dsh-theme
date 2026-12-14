@@ -44,6 +44,8 @@ function mountDocument(doc, ctx) {
         let stopped = false, timer = 0;
         const savedPlaceholders = new Map();
         const popupPaint = new Map();
+        const popupArtModes = ['light','dark','light-focus','dark-focus','light-error','dark-error','light-error-focus','dark-error-focus'];
+        const compositeField = '[class$="_sidechatComposer"], [class$="_commitInputWrap"]';
 // One presentation channel for bookmark feedback; feature state stays in its owner.
 function createBuleiFeedback(doc) {
   const win=doc.defaultView, selector='.v2-status,.bulei-search-notice,.bulei-notes-notice,.bulei-notes footer[role="status"]';
@@ -151,10 +153,12 @@ function createBuleiFeedback(doc) {
           if (w < 8 || h < 8) return;
           let saved = popupPaint.get(el);
           if (!saved) {
-            saved = { size: '', light: el.style.getPropertyValue('--bulei-popup-art-light'), dark: el.style.getPropertyValue('--bulei-popup-art-dark') };
+            saved = {size: '', ...Object.fromEntries(popupArtModes.map(mode=>[mode,el.style.getPropertyValue('--bulei-popup-art-'+mode)]))};
             popupPaint.set(el, saved);
           }
-          const size = w + ':' + h + ':' + message;
+          const focusable = !message && el.matches('input, textarea, select, button, [role="button"], [role="combobox"], '+compositeField);
+          const field = !message && el.hasAttribute('data-bulei-field');
+          const size = w + ':' + h + ':' + message + ':' + focusable + ':' + field;
           if (saved.size === size) return;
           saved.size = size;
           const r = Math.min(17, (h - 4) / 3, (w - 4) / 3), x = w - 2, y = h - 2;
@@ -186,12 +190,20 @@ function createBuleiFeedback(doc) {
             strokes += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} l${length.toFixed(1)} ${(-length*.65).toFixed(1)}" stroke-width="${(.35+random()*.55).toFixed(2)}" opacity="${(.1+random()*.19).toFixed(2)}"/>`;
           }
           const palette = message ? [['light','#f0dcd5','#ad9c91'],['dark','#59484c','#b8a69c']] : [['light','#f8f3e8','#766c5e'],['dark','#34373e','#bcb5a6']];
-          for (const [mode,paper,ink] of palette) {
+          const focusPalette = [['light-focus',palette[0][1],'#68754d'],['dark-focus',palette[1][1],'#c0cfab']];
+          if (field) {
+            // Match the theme's state-error-primary colors on the same pencil path.
+            focusPalette.push(
+              ['light-error',palette[0][1],'#b4635c'],['dark-error',palette[1][1],'#d98c84'],
+              ['light-error-focus',palette[0][1],'#b4635c'],['dark-error-focus',palette[1][1],'#d98c84'],
+            );
+          }
+          for (const [mode,paper,ink] of focusable ? [...palette,...focusPalette] : palette) {
             const contour = messagePath;
             const pigment = mode === 'light' ? '#c27d74' : '#d8b09c';
             const texture = message ? `<pattern id="h" width="192" height="192" patternUnits="userSpaceOnUse"><g fill="none" stroke="${pigment}" stroke-linecap="round" filter="url(#dry)">${strokes}</g></pattern>` : '';
             const coloring = message ? `<rect width="100%" height="100%" fill="url(#h)" clip-path="url(#p)"/>` : '';
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><clipPath id="p"><path d="${contour}"/></clipPath><filter id="dry"><feTurbulence baseFrequency=".85" numOctaves="2" seed="9"/><feColorMatrix type="saturate" values="0"/><feComposite in="SourceGraphic" operator="in"/></filter>${texture}<filter id="g"><feTurbulence baseFrequency=".7" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .23 0 0 0 0 .2 0 0 0 .09 0"/></filter></defs><path d="${contour}" fill="${paper}"/>${coloring}<rect width="100%" height="100%" filter="url(#g)" clip-path="url(#p)"/><path d="${contour}" fill="none" stroke="${ink}" stroke-width="${message ? .8 : 1.3}" stroke-linejoin="round"/></svg>`;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><clipPath id="p"><path d="${contour}"/></clipPath><filter id="dry"><feTurbulence baseFrequency=".85" numOctaves="2" seed="9"/><feColorMatrix type="saturate" values="0"/><feComposite in="SourceGraphic" operator="in"/></filter>${texture}<filter id="g"><feTurbulence baseFrequency=".7" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .23 0 0 0 0 .2 0 0 0 .09 0"/></filter></defs><path d="${contour}" fill="${paper}"/>${coloring}<rect width="100%" height="100%" filter="url(#g)" clip-path="url(#p)"/><path d="${contour}" fill="none" stroke="${ink}" stroke-width="${message ? .8 : mode.endsWith('-focus') ? 2 : 1.3}" stroke-linejoin="round"/></svg>`;
             el.style.setProperty('--bulei-popup-art-'+mode, 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
           }
           mark(el, message ? 'data-bulei-message-fitted' : 'data-bulei-popup-fitted');
@@ -248,6 +260,11 @@ function createBuleiFeedback(doc) {
           }
           for (const el of doc.querySelectorAll('[data-bulei-controls] :is(input:not([type]),input[type="text"],input[type="search"],input[type="number"],input[type="password"],input[type="url"],select,textarea)')) {
             if (el.matches('[class$="_sidechatComposerInput"], [class$="_commitInput"]') || el.closest('.cm-editor, .xterm, [contenteditable="true"]')) continue;
+            // The native Input primitive and path editor paint the enclosing field.
+            if (el.matches('span:is([class$="_wrap"],[class*="_wrap "]) > input[class$="_input"], [class$="_crumbBar"] input[class$="_pathInput"]')) {
+              mark(el, 'data-bulei-native-field');
+              continue;
+            }
             mark(el, 'data-bulei-field');
             if (!observed.has(el)) { resize.observe(el); observed.add(el); }
             paintPopup(el);
@@ -335,7 +352,7 @@ function createBuleiFeedback(doc) {
           for (const [el, value] of savedPlaceholders) {
             if (el.getAttribute('data-placeholder') === '写下一个想法…') el.setAttribute('data-placeholder', value);
           }
-          for (const [el, saved] of popupPaint) for (const mode of ['light','dark']) {
+          for (const [el, saved] of popupPaint) for (const mode of popupArtModes) {
             const key = '--bulei-popup-art-' + mode;
             if (saved[mode]) el.style.setProperty(key, saved[mode]); else el.style.removeProperty(key);
           }
