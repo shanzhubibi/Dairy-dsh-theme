@@ -1,6 +1,6 @@
 # 安装、更新和回退
 
-**当前公开预发行版为 `1.19.0-beta.4`，仅支持 DSH `0.2.2-rc.5`。** beta.2 基线已在 Apple silicon Mac 真机和单屏 Windows 11 ARM64 虚拟机的 x64 仿真客户端验收。Linux 仅通过自动检查。
+**当前公开预发行版为 `1.19.0-beta.6`，支持 DSH `0.2.2-rc.5` 和 `0.3.0-rc.2`。** beta.2 基线已在 Apple silicon Mac 真机和单屏 Windows 11 ARM64 虚拟机的 x64 仿真客户端验收。Linux 仅通过自动检查。
 
 ## 从「发现」页安装
 
@@ -8,7 +8,7 @@
 
 ## 从 GitHub 下载 ZIP
 
-1. 从 [GitHub 预发行页](https://github.com/shanzhubibi/Dairy-dsh-theme/releases/tag/v1.19.0-beta.4) 下载安装 ZIP，并核对同版本 `SHA256SUMS.txt`。不要将 GitHub 自动生成的 Source code ZIP 当作已构建安装包。
+1. 从 [GitHub 预发行页](https://github.com/shanzhubibi/Dairy-dsh-theme/releases/tag/v1.19.0-beta.6) 下载安装 ZIP，并核对同版本 `SHA256SUMS.txt`。不要将 GitHub 自动生成的 Source code ZIP 当作已构建安装包。
 2. 解压到长期保留的目录，Windows 路径可以包含中文。插件根目录直接包含 `package.json`、`client.js`、`cordis.patch.yml`、`index.js`。
 3. 打开 DSH → 插件 → 添加插件，使用本地插件目录。若当前版本显示“安装来源”输入框，填写目录的完整路径。按 DSH 自身确认界面完成安装。
 4. 启用主题通常立即生效；若界面未更新，完整退出 DSH 后再启动。不要同时启用其他完整主题。
@@ -31,4 +31,4 @@ ZIP 只是便于解压的容器，不宣称 DSH 可直接安装 ZIP。另附 npm
 
 官方依据：`@deepseek-ai/dsh-plugin-manager/README.md` 的 inspect/installBundle 目录及 tarball 来源规则，来自 DeepSeek Harness 源码。Windows 原生安装流程以 [验收表](WINDOWS_ACCEPTANCE.md) 实测为准。
 
-beta.4 的浅色和深色边框修复通过本地回归及 Chromium 检查。Windows 原生验收记录对应 beta.2 基线。
+beta.4 的浅色和深色边框修复通过本地回归及 Chromium 检查。beta.6 在 macOS 的 DSH 0.3.0-rc.2 上通过安装、启用、重启并恢复便利贴的检查。Windows 原生验收记录对应 beta.2 基线。
