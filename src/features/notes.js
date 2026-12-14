@@ -110,7 +110,15 @@ function createBuleiNotes(doc, ctx = {}) {
     const g=gesture;if(!g||event.pointerId!==g.pid)return;
     if(event.type==='pointercancel'||event.type==='lostpointercapture'){cancelGesture();return;}
     moveGesture(event);gesture=null;clearGesturePaint(g);
-    if(g.moved){Object.assign(g.note,g.mode==='move'?{x:g.preview.x,y:g.preview.y}:g.preview,{updatedAt:Date.now()});select(g.note.id);changed();save();}
+    if(g.moved){
+      const {x,y,w,h}=g.preview;
+      if(g.mode==='resize'){
+        // Only commit axes that visibly changed and still meet the saved minimum.
+        if(w!==g.before.w && w>=160)g.note.w=w;
+        if(h!==g.before.h && h>=120)g.note.h=h;
+      }
+      Object.assign(g.note,{x,y,updatedAt:Date.now()});select(g.note.id);changed();save();
+    }
     position(g.note);
     try{if(g.handle.hasPointerCapture(g.pid))g.handle.releasePointerCapture(g.pid)}catch{}
   }
@@ -143,7 +151,7 @@ function createBuleiNotes(doc, ctx = {}) {
   function add(style = 'pink') {
     if(blocked||!styleById.has(style))return;cancelGesture();
     const offset=(state.notes.length%6)*20,n={id:win.crypto.randomUUID(),style,text:'',x:win.innerWidth/2-120+offset,y:win.innerHeight/2-90+offset,w:240,h:180,createdAt:Date.now(),updatedAt:Date.now()};
-    Object.assign(n,geometry(n));state.notes.push(n);state.hidden=false;changed();sync();select(n.id,false);open(false);nodes.get(n.id).field.focus({preventScroll:true});save();
+    const {x,y}=geometry(n);Object.assign(n,{x,y});state.notes.push(n);state.hidden=false;changed();sync();select(n.id,false);open(false);nodes.get(n.id).field.focus({preventScroll:true});save();
   }
   function deleteNote(id) {
     if(blocked)return;cancelGesture();const index=state.notes.findIndex(n=>n.id===id);if(index<0)return;
@@ -200,17 +208,21 @@ function createBuleiNotes(doc, ctx = {}) {
   }
   function listen(target,name,fn,options){target.addEventListener(name,fn,options);cleanups.push(()=>target.removeEventListener(name,fn,options));}
   for(const style of styles){
-    const option=doc.createElement('button');option.dataset.add=style.id;option.setAttribute('aria-label','添加'+style.label);
+    const option=doc.createElement('button');option.dataset.add=style.id;option.title=style.label;option.setAttribute('aria-label','添加'+style.label);
     const sample=doc.createElement('span');sample.className='note-sample';sample.dataset.noteStyle=style.id;sample.setAttribute('aria-hidden','true');
     option.append(sample);option.onclick=()=>add(style.id);panel.querySelector('.notes-styles').append(option);
   }
-  toggle.onclick=toggleAll;panel.querySelector('[data-close]').onclick=()=>open(false);
+  toggle.onclick=toggleAll;panel.querySelector('[data-close]').onclick=()=>{open(false);button?.focus({preventScroll:true});};
   panel.querySelector('[data-shortcut]').onclick=beginRecording;panel.querySelector('[data-cancel-shortcut]').onclick=stopRecording;
   panel.querySelector('[data-clear-shortcut]').onclick=()=>{recordRevision=ctx.shortcuts.config.getSnapshot().revision;void writeShortcut({type:'set',id:commandId,binding:null});};
   listen(doc,'bulei-panel-open',e=>{if(e.detail!=='notes')open(false);});
   listen(doc,'pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!button?.contains(e.target))open(false);if(!world.contains(e.target))select(null,false);});
   listen(doc,'keydown',recordKey,true);
-  listen(doc,'keydown',e=>{if(e.key==='Escape'&&!e.isComposing){cancelGesture();open(false);select(null,false);}});
+  listen(doc,'keydown',e=>{if(e.key==='Escape'&&!e.isComposing){
+    const returnFocus=!panel.hidden&&panel.contains(doc.activeElement);
+    cancelGesture();open(false);select(null,false);
+    if(returnFocus)button?.focus({preventScroll:true});
+  }});
   listen(win,'resize',()=>{cancelGesture();for(const n of state.notes)position(n);});
   listen(win,'blur',cancelGesture);listen(win,'pagehide',()=>{cancelGesture();save(true);});
   const observer=new win.MutationObserver(()=>{

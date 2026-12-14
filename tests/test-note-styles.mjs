@@ -7,4 +7,11 @@ for(const option of options){const id=option.dataset.add;assert.equal(option.que
 button.click();doc.querySelector('[data-close]').click();const saved=JSON.parse(win.localStorage.getItem(key));assert.deepEqual(saved.notes.map(n=>n.style),expected);assert.deepEqual(saved.notes.map(n=>[n.w,n.h]),expected.map(()=>[240,180]));
 api.dispose();api=win.makeNotes(doc);api.attach(button);assert.equal(doc.querySelectorAll('.bulei-floating-note').length,6);for(const id of expected)assert.equal(doc.querySelector(`[data-note-style=${id}].bulei-floating-note textarea`).value,'款式测试 '+id);
 const raw=win.localStorage.getItem(key);for(let i=0;i<10;i++){win.innerWidth=400;win.innerHeight=350;win.dispatchEvent(new win.Event('resize'));win.innerWidth=1100;win.innerHeight=800;win.dispatchEvent(new win.Event('resize'));}assert.equal(win.localStorage.getItem(key),raw);
+// A window smaller than the normal note minimum must still save a reloadable note.
+win.innerWidth=150;win.innerHeight=145;
+button.click();doc.querySelector('[data-add=pink]').click();
+const tinySaved=JSON.parse(win.localStorage.getItem(key));
+assert.deepEqual(tinySaved.notes.map(n=>[n.w,n.h]),Array.from({length:7},()=>[240,180]));
+api.dispose();api=win.makeNotes(doc);api.attach(button);
+assert.equal(doc.querySelectorAll('.bulei-floating-note').length,7);
 api.dispose();win.happyDOM.abort();console.log('PASS: six visual picker samples, correct chosen skin and focus, text/style/size persistence, reload and 10 window cycles without layout changes');
