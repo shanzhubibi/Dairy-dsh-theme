@@ -24,6 +24,18 @@
       },
       "versions": [
         {
+          "version": "1.19.0-beta.4",
+          "publishTimestamp": 1797227611,
+          "engines": {
+            "dsh": "0.2.2-rc.5"
+          },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/shanzhubibi/Dairy-dsh-theme",
+            "commit": "d16618faec8505b44877a19bf322c3e7dcf92145"
+          }
+        },
+        {
           "version": "1.19.0-beta.3",
           "publishTimestamp": 1797225143,
           "engines": {
